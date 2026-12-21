@@ -7,1401 +7,331 @@
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Times New Roman",serif;background:#edf0ed;padding:10px;color:#17251b}
+sup{vertical-align:super;font-size:9px}
+
+/* control bar */
+.top-bar{background:#14552b;color:#fff;padding:13px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;border-radius:8px;position:sticky;top:0;z-index:10;box-shadow:0 3px 10px #0002}
+.top-bar select,.top-bar button{padding:10px 13px;border:none;border-radius:5px;font-size:14px;font-family:inherit}
+.top-bar button{background:#fff;color:#14552b;font-weight:bold;cursor:pointer}
+.top-bar button.save{background:#e49b18;color:#fff}
+
+/* sheet: A4 minus 5mm printer margin = 200 x 286mm */
+#allReportsContainer{overflow-x:auto;padding:10px 0}
+.report-sheet{position:relative;width:200mm;min-width:200mm;height:286mm;min-height:286mm;background:#fff;padding:14mm 13mm;margin:20px auto;overflow:hidden;border:5px double #14552b;box-shadow:0 3px 18px #0002;page-break-after:always;break-after:page}
+.report-sheet::before{content:"";position:absolute;inset:10px;border:1.5px solid #c99a32;pointer-events:none;z-index:1}
+.report-content{position:relative;z-index:2}
+
+/* header */
+.header{text-align:center;margin-bottom:10px}
+.logo{width:82px;height:82px;border-radius:50%;margin:0 auto 5px;overflow:hidden;border:2px solid #14552b;padding:3px}
+.logo img{width:100%;height:100%;object-fit:contain}
+h1{color:#14552b;font-size:25px;margin:7px 0 3px;text-transform:uppercase;letter-spacing:1px}
+.motto{font-size:12px;font-weight:bold;color:#b38322;font-style:italic;margin-bottom:5px}
+.address{font-size:12px;line-height:1.4;margin-bottom:7px}
+.header-line{height:3px;background:#14552b;border-bottom:1px solid #c99a32;margin:8px 0}
+.title{display:inline-block;font-size:16px;font-weight:bold;color:#14552b;text-transform:uppercase;margin:6px 0 8px;padding:5px 16px;border-top:1px solid #c99a32;border-bottom:1px solid #c99a32}
+
+/* student info */
+.info-row,.class-row{display:flex;align-items:center;margin-bottom:9px;font-size:13px}
+.info-row{gap:5px}
+.class-row{justify-content:space-between;gap:12px;width:100%}
+.info-row label,.class-row label{font-weight:bold;white-space:nowrap}
+.underline-input{border:none;border-bottom:1px solid #333;background:transparent;outline:none;font-family:inherit;font-size:13px;padding:3px 6px;flex:1;min-width:0}
+.group{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
+.position-value{border-bottom:1px solid #333;padding:3px 10px;min-width:45px;display:inline-block;text-align:center;font-weight:bold}
+
+/* table */
+table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:11px}
+th,td{border:1px solid #333;padding:5px 3px;text-align:center}
+th{background:#14552b;color:#fff;font-weight:bold;font-size:9px}
+.subject-col{text-align:left;width:100px;padding-left:5px}
+.total-row td{font-weight:bold;background:#e9f1e9;color:#14552b;border-color:#14552b}
+table.third th{font-size:7.5px;padding:4px 1px}
+table.third td{font-size:9px;padding:5px 1px}
+
+/* comments and dates */
+.comments{margin-top:12px;font-size:13px;width:100%}
+.comment-line{display:flex;align-items:center;margin-bottom:10px;width:100%;gap:5px}
+.comment-line label{font-weight:bold;white-space:nowrap;width:165px;font-size:12px}
+.comment-line input{flex:1;min-width:0}
+.dates-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;width:100%}
+.dates-row .group{gap:3px}
+.dates-row label{font-size:10px;font-weight:bold;white-space:nowrap}
+.dates-row input{width:100%;min-width:0;font-size:10px}
+
+/* signatures */
+.signatures{display:flex;justify-content:space-between;margin-top:22px;padding:0 10px;gap:20px}
+.sig-box{text-align:center;width:180px}
+.sig-area{width:180px;height:60px;border:1px solid #14552b;display:flex;align-items:center;justify-content:center;background:#fafafa;overflow:hidden}
+.sig-area img{width:100%;height:100%;object-fit:contain}
+.sig-label{font-size:12px;font-weight:bold;margin-top:6px;border-top:1px solid #333;padding-top:4px}
+.sig-buttons{margin-top:6px;display:flex;gap:5px;justify-content:center}
+.sig-buttons button{font-size:10px;padding:4px 9px;border:none;border-radius:3px;background:#14552b;color:#fff;cursor:pointer}
+.sig-buttons button:last-child{background:#b42d2d}
+
+/* print */
+@page{size:A4 portrait;margin:5mm}
+@media print{
+  body{background:#fff;padding:0}
+  .top-bar,.sig-buttons{display:none!important}
+  #allReportsContainer{padding:0;overflow:visible}
+  .report-sheet{margin:0 auto;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .report-sheet:last-of-type{page-break-after:auto;break-after:auto}
+  input{color:#000!important}
 }
 
-body {
-  font-family: "Times New Roman", serif;
-  background: #edf0ed;
-  padding: 10px;
-  color: #17251b;
-}
-
-/* CONTROL BAR */
-.top-bar {
-  background: #14552b;
-  color: white;
-  padding: 13px;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-bottom: 20px;
-  border-radius: 8px;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  box-shadow: 0 3px 10px #0002;
-}
-
-.top-bar select,
-.top-bar button {
-  padding: 10px 13px;
-  border: none;
-  border-radius: 5px;
-  font-size: 14px;
-  font-family: inherit;
-}
-
-.top-bar button {
-  background: white;
-  color: #14552b;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.top-bar button.save {
-  background: #e49b18;
-  color: white;
-}
-
-/* REPORT PREVIEW */
-#allReportsContainer {
-  overflow-x: auto;
-  padding: 10px 0;
-}
-
-.report-sheet {
-  position: relative;
-  width: 210mm;
-  min-width: 210mm;
-  height: 297mm;
-  min-height: 297mm;
-  background: white;
-  padding: 17mm 15mm;
-  margin: 20px auto;
-  overflow: hidden;
-
-  /* GREEN DOUBLE BORDER */
-  border: 5px double #14552b;
-
-  box-shadow: 0 3px 18px #0002;
-
-  page-break-after: always;
-  break-after: page;
-}
-
-/* INNER GOLD BORDER */
-.report-sheet::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border: 1.5px solid #c99a32;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* REPORT CONTENT */
-.report-content {
-  position: relative;
-  z-index: 2;
-}
-
-/* HEADER */
-.header {
-  text-align: center;
-  margin-bottom: 13px;
-}
-
-.logo {
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  margin: 0 auto 5px;
-  overflow: hidden;
-  border: 2px solid #14552b;
-  padding: 3px;
-}
-
-.logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-h1 {
-  color: #14552b;
-  font-size: 25px;
-  font-weight: bold;
-  margin: 7px 0 3px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.motto {
-  font-size: 12px;
-  font-weight: bold;
-  color: #b38322;
-  font-style: italic;
-  margin-bottom: 5px;
-}
-
-.address {
-  font-size: 12px;
-  line-height: 1.4;
-  margin-bottom: 7px;
-}
-
-.header-line {
-  height: 3px;
-  background: #14552b;
-  border-bottom: 1px solid #c99a32;
-  margin: 8px 0;
-}
-
-.title {
-  display: inline-block;
-  font-size: 16px;
-  font-weight: bold;
-  color: #14552b;
-  text-transform: uppercase;
-  margin: 9px 0 12px;
-  padding: 5px 16px;
-  border-top: 1px solid #c99a32;
-  border-bottom: 1px solid #c99a32;
-}
-
-/* STUDENT INFORMATION */
-.info-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-  font-size: 13px;
-  gap: 5px;
-}
-
-.info-row label,
-.class-row label {
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.underline-input {
-  border: none;
-  border-bottom: 1px solid #333;
-  background: transparent;
-  outline: none;
-  font-family: inherit;
-  font-size: 13px;
-  padding: 3px 6px;
-  flex: 1;
-  min-width: 0;
-}
-
-.class-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  font-size: 13px;
-  width: 100%;
-}
-
-.class-row .group {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex: 1;
-  min-width: 0;
-}
-
-.position-value {
-  border-bottom: 1px solid #333;
-  padding: 3px 10px;
-  min-width: 45px;
-  display: inline-block;
-  text-align: center;
-  font-weight: bold;
-}
-
-/* RESULT TABLE */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 13px 0 8px;
-  font-size: 11px;
-}
-
-th, td {
-  border: 1px solid #333;
-  padding: 5px 3px;
-  text-align: center;
-}
-
-th {
-  background: #14552b;
-  color: white;
-  font-weight: bold;
-  font-size: 9px;
-}
-
-.subject-col {
-  text-align: left;
-  width: 100px;
-  padding-left: 5px;
-}
-
-.total-row td {
-  font-weight: bold;
-  background: #e9f1e9;
-  color: #14552b;
-  border: 1px solid #14552b;
-}
-
-table.third th {
-  font-size: 7.5px;
-  padding: 4px 1px;
-}
-
-table.third td {
-  font-size: 9px;
-  padding: 5px 1px;
-}
-
-/* COMMENTS */
-.comments {
-  margin-top: 17px;
-  font-size: 13px;
-  width: 100%;
-}
-
-.comment-line {
-  display: flex;
-  align-items: center;
-  margin-bottom: 13px;
-  width: 100%;
-  gap: 5px;
-}
-
-.comment-line label {
-  font-weight: bold;
-  white-space: nowrap;
-  width: 165px;
-  font-size: 12px;
-}
-
-.comment-line input {
-  flex: 1;
-  min-width: 0;
-}
-
-/* DATES */
-.dates-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-top: 17px;
-  width: 100%;
-}
-
-.dates-row .group {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  gap: 3px;
-  min-width: 0;
-}
-
-.dates-row label {
-  font-size: 10px;
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.dates-row input {
-  width: 100%;
-  min-width: 0;
-  font-size: 10px;
-}
-
-/* SIGNATURES */
-.signatures {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 32px;
-  padding: 0 10px;
-  gap: 20px;
-}
-
-.sig-box {
-  text-align: center;
-  width: 180px;
-}
-
-.sig-area {
-  width: 180px;
-  height: 65px;
-  border: 1px solid #14552b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fafafa;
-  overflow: hidden;
-}
-
-.sig-area img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.sig-label {
-  font-size: 12px;
-  font-weight: bold;
-  margin-top: 7px;
-  border-top: 1px solid #333;
-  padding-top: 5px;
-}
-
-.sig-buttons {
-  margin-top: 6px;
-  display: flex;
-  gap: 5px;
-  justify-content: center;
-}
-
-.sig-buttons button {
-  font-size: 10px;
-  padding: 4px 9px;
-  border: none;
-  border-radius: 3px;
-  background: #14552b;
-  color: white;
-  cursor: pointer;
-}
-
-.sig-buttons button:last-child {
-  background: #b42d2d;
-}
-
-sup {
-  vertical-align: super;
-  font-size: 9px;
-}
-
-/* PRINT SETTINGS */
-@page {
-  size: A4 portrait;
-  margin: 0;
-}
-
-@media print {
-  body {
-    background: white;
-    padding: 0;
-  }
-
-  .top-bar {
-    display: none !important;
-  }
-
-  #allReportsContainer {
-    padding: 0;
-    overflow: visible;
-  }
-
-  .report-sheet {
-    width: 210mm;
-    min-width: 210mm;
-    height: 297mm;
-    min-height: 297mm;
-    margin: 0;
-    box-shadow: none;
-    border: 5px double #14552b;
-    page-break-after: always;
-    break-after: page;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .report-sheet:last-of-type {
-    page-break-after: auto;
-    break-after: auto;
-  }
-
-  .sig-buttons {
-    display: none !important;
-  }
-
-  input {
-    color: black !important;
-  }
-}
-
-/* MOBILE PREVIEW */
-@media screen and (max-width: 700px) {
-  #allReportsContainer {
-    overflow-x: auto;
-  }
-
-  .report-sheet {
-    margin-left: 5px;
-    margin-right: 5px;
-  }
-}
+/* mobile preview */
+@media(max-width:700px){.report-sheet{margin-left:5px;margin-right:5px}}
 </style>
 </head>
-
 <body>
 
 <div class="top-bar">
-  <select id="classSelect">
-    <option value="">Loading...</option>
-  </select>
-
-  <select id="termSelect">
-    <option value="">Select Term</option>
-  </select>
-
-  <select id="sessionSelect">
-    <option value="">Select Session</option>
-  </select>
-
+  <select id="classSelect"><option value="">Loading...</option></select>
+  <select id="termSelect"><option value="">Select Term</option></select>
+  <select id="sessionSelect"><option value="">Select Session</option></select>
   <button onclick="loadAllReports()">Load All Reports</button>
   <button class="save" onclick="saveAll()">Save All</button>
   <button onclick="window.print()">Print All</button>
 </div>
 
-<div id="allReportsContainer">
-  Select Class, Term and Session then click Load All Reports
-</div>
+<div id="allReportsContainer">Select Class, Term and Session then click Load All Reports</div>
 
 <script>
 const SUPABASE_URL = "https://izhxzibsixhbsucfquyt.supabase.co";
-
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6aHh6aWJzaXhoYnN1Y2ZxdXl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzNzk0NTgsImV4cCI6MjEwMDk1NTQ1OH0.vnP0BhywqE0kt1zrxwq7uGeJ76EOowOHXi5CNyMGWUM";
-
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
 
-let currentClassId = "";
-let currentClassName = "";
-let currentTermId = "";
-let currentSessionId = "";
-let studentsList = [];
+let currentClassId = "", currentClassName = "", currentTermId = "", currentSessionId = "", studentsList = [];
 
+/* DROPDOWNS */
 loadDropdowns();
-
 async function loadDropdowns() {
-  const classSelect = document.getElementById("classSelect");
-  const termSelect = document.getElementById("termSelect");
-  const sessionSelect = document.getElementById("sessionSelect");
-
-  const {data: classes, error: classError} =
-    await db.from("classes")
-      .select("id, class_name")
-      .order("class_name");
-
-  if (classError) {
-    alert("Error loading classes: " + classError.message);
-    return;
-  }
-
-  classSelect.innerHTML = `<option value="">Select Class</option>`;
-
-  (classes || []).forEach(c => {
-    classSelect.innerHTML +=
-      `<option value="${c.id}">${c.class_name}</option>`;
-  });
-
-  const {data: terms, error: termError} =
-    await db.from("terms").select("*").order("id");
-
-  if (termError) {
-    alert("Error loading terms: " + termError.message);
-    return;
-  }
-
-  (terms || []).forEach(t => {
-    termSelect.innerHTML +=
-      `<option value="${t.id}">${t.term_name}</option>`;
-  });
-
-  const {data: sessions, error: sessionError} =
-    await db.from("sessions").select("*").order("id");
-
-  if (sessionError) {
-    alert("Error loading sessions: " + sessionError.message);
-    return;
-  }
-
-  (sessions || []).forEach(s => {
-    sessionSelect.innerHTML +=
-      `<option value="${s.id}">${s.session_name}</option>`;
-  });
+  const fill = (sel, rows, label) =>
+    (rows || []).forEach(r => sel.innerHTML += `<option value="${r.id}">${r[label]}</option>`);
+  const {data: classes, error: e1} = await db.from("classes").select("id, class_name").order("class_name");
+  if (e1) return alert("Error loading classes: " + e1.message);
+  $("classSelect").innerHTML = `<option value="">Select Class</option>`;
+  fill($("classSelect"), classes, "class_name");
+  const {data: terms, error: e2} = await db.from("terms").select("*").order("id");
+  if (e2) return alert("Error loading terms: " + e2.message);
+  fill($("termSelect"), terms, "term_name");
+  const {data: sessions, error: e3} = await db.from("sessions").select("*").order("id");
+  if (e3) return alert("Error loading sessions: " + e3.message);
+  fill($("sessionSelect"), sessions, "session_name");
 }
 
 /* GRADING */
-function getGrade(total) {
-  total = parseInt(total) || 0;
-
-  if (total >= 70) return "A";
-  if (total >= 60) return "B";
-  if (total >= 50) return "C";
-  if (total >= 45) return "D";
-  if (total >= 40) return "E";
-
-  return "F";
-}
-
-function getRemark(grade) {
-  const remarks = {
-    A: "Excellent",
-    B: "Very Good",
-    C: "Good",
-    D: "Fair",
-    E: "Pass",
-    F: "Fail"
-  };
-
-  return remarks[grade] || "";
-}
-
-function getPrincipalComment(total) {
-  total = parseInt(total) || 0;
-
-  if (total >= 900)
-    return "Excellent performance keep it up";
-
-  if (total >= 700)
-    return "A very good Performance keep it up";
-
-  if (total >= 600)
-    return "Good performance put in more effort";
-
-  if (total >= 500)
-    return "Fair performance, you need to work harder";
-
-  if (total >= 400)
-    return "Poor performance, you need to work harder and catch up";
-
-  return "Very poor performance, you need to work harder and catch up";
-}
-
+const getGrade = t => { t = parseInt(t) || 0; return t>=70?"A":t>=60?"B":t>=50?"C":t>=45?"D":t>=40?"E":"F"; };
+const getRemark = g => ({A:"Excellent",B:"Very Good",C:"Good",D:"Fair",E:"Pass",F:"Fail"})[g] || "";
+const PC = [[900,"Excellent performance keep it up"],[700,"A very good Performance keep it up"],[600,"Good performance put in more effort"],[500,"Fair performance, you need to work harder"],[400,"Poor performance, you need to work harder and catch up"]];
+const getPrincipalComment = t => (PC.find(([min]) => (parseInt(t)||0) >= min) || [0,"Very poor performance, you need to work harder and catch up"])[1];
 function getPositionSuffix(pos) {
   if (!pos) return "";
-
-  const j = pos % 10;
-  const k = pos % 100;
-
-  if (j == 1 && k != 11) return `${pos}<sup>st</sup>`;
-  if (j == 2 && k != 12) return `${pos}<sup>nd</sup>`;
-  if (j == 3 && k != 13) return `${pos}<sup>rd</sup>`;
-
-  return `${pos}<sup>th</sup>`;
+  const j = pos % 10, k = pos % 100;
+  const s = j==1&&k!=11 ? "st" : j==2&&k!=12 ? "nd" : j==3&&k!=13 ? "rd" : "th";
+  return `${pos}<sup>${s}</sup>`;
+}
+function calculatePositions(list) {
+  list.sort((a, b) => b.total - a.total);
+  let p = 1;
+  list.forEach((s, i) => { if (i > 0 && s.total < list[i-1].total) p = i + 1; s.position = p; });
+  return list;
 }
 
-function calculatePositions(studentsTotals) {
-  studentsTotals.sort((a, b) => b.total - a.total);
-
-  let position = 1;
-
-  for (let i = 0; i < studentsTotals.length; i++) {
-    if (
-      i > 0 &&
-      studentsTotals[i].total < studentsTotals[i - 1].total
-    ) {
-      position = i + 1;
-    }
-
-    studentsTotals[i].position = position;
-  }
-
-  return studentsTotals;
+/* SIGNATURES */
+async function saveSig(patch, msg) {
+  const where = {class_name: currentClassName, term_id: currentTermId, session_id: currentSessionId};
+  const {data: ex} = await db.from("class_signatures").select("*").match(where).maybeSingle();
+  const {error} = await db.from("class_signatures").upsert(
+    {...where, principal_sig: ex?.principal_sig || "", master_sig: ex?.master_sig || "", ...patch},
+    {onConflict: "class_name,term_id,session_id"});
+  alert(error ? "Signature database error: " + error.message : msg);
 }
-
-/* SIGNATURE UPLOAD */
 async function uploadSignature(input, type) {
   const file = input.files[0];
-
   if (!file) return;
-
   const reader = new FileReader();
-
-  reader.onload = e => {
-    document.querySelectorAll(`.${type}-sig-img`).forEach(img => {
-      img.src = e.target.result;
-    });
-  };
-
+  reader.onload = e => document.querySelectorAll(`.${type}-sig-img`).forEach(img => img.src = e.target.result);
   reader.readAsDataURL(file);
-
-  const fileName =
-    `${type}_${currentClassName}_${currentTermId}_${currentSessionId}.png`
-    .replace(/\s+/g, "_");
-
-  const {error: upErr} =
-    await db.storage.from("signatures").upload(
-      fileName,
-      file,
-      {upsert: true}
-    );
-
-  if (upErr) {
-    alert("Upload error: " + upErr.message);
-    return;
-  }
-
-  const {data: urlData} =
-    db.storage.from("signatures").getPublicUrl(fileName);
-
-  const sigUrl = urlData.publicUrl;
-
-  const {data: existing} =
-    await db.from("class_signatures")
-      .select("*")
-      .eq("class_name", currentClassName)
-      .eq("term_id", currentTermId)
-      .eq("session_id", currentSessionId)
-      .maybeSingle();
-
-  const {error} = await db.from("class_signatures").upsert({
-    class_name: currentClassName,
-    term_id: currentTermId,
-    session_id: currentSessionId,
-
-    principal_sig:
-      type === "principal"
-        ? sigUrl
-        : (existing?.principal_sig || ""),
-
-    master_sig:
-      type === "master"
-        ? sigUrl
-        : (existing?.master_sig || "")
-
-  }, {
-    onConflict: "class_name,term_id,session_id"
-  });
-
-  if (error) {
-    alert("Signature database error: " + error.message);
-    return;
-  }
-
-  alert("Signature saved!  .");
+  const fileName = `${type}_${currentClassName}_${currentTermId}_${currentSessionId}.png`.replace(/\s+/g, "_");
+  const {error} = await db.storage.from("signatures").upload(fileName, file, {upsert: true});
+  if (error) return alert("Upload error: " + error.message);
+  const {data} = db.storage.from("signatures").getPublicUrl(fileName);
+  saveSig({[type + "_sig"]: data.publicUrl}, "Signature saved!");
 }
-
-/* REMOVE SIGNATURE */
-async function removeSignature(type) {
-  document.querySelectorAll(`.${type}-sig-img`).forEach(img => {
-    img.src = "";
-  });
-
-  const {data: existing} =
-    await db.from("class_signatures")
-      .select("*")
-      .eq("class_name", currentClassName)
-      .eq("term_id", currentTermId)
-      .eq("session_id", currentSessionId)
-      .maybeSingle();
-
-  const {error} = await db.from("class_signatures").upsert({
-    class_name: currentClassName,
-    term_id: currentTermId,
-    session_id: currentSessionId,
-
-    principal_sig:
-      type === "principal"
-        ? ""
-        : (existing?.principal_sig || ""),
-
-    master_sig:
-      type === "master"
-        ? ""
-        : (existing?.master_sig || "")
-
-  }, {
-    onConflict: "class_name,term_id,session_id"
-  });
-
-  if (error) {
-    alert("Error removing signature: " + error.message);
-    return;
-  }
-
-  alert("Signature removed.");
+function removeSignature(type) {
+  document.querySelectorAll(`.${type}-sig-img`).forEach(img => img.src = "");
+  saveSig({[type + "_sig"]: ""}, "Signature removed.");
 }
 
 /* LOAD ALL REPORTS */
 async function loadAllReports() {
-  const classSelect = document.getElementById("classSelect");
-  const termSelect = document.getElementById("termSelect");
-  const sessionSelect = document.getElementById("sessionSelect");
+  try { await buildReports(); } catch (e) { console.log(e); }
+}
+async function buildReports() {
+  const pick = id => ({v: $(id).value, t: $(id).options[$(id).selectedIndex]?.text || ""});
+  const cls = pick("classSelect"), term = pick("termSelect"), ses = pick("sessionSelect");
+  currentClassId = cls.v; currentClassName = cls.t; currentTermId = term.v; currentSessionId = ses.v;
+  if (!cls.v || !term.v || !ses.v) return alert("Select Class, Term and Session");
+  const box = $("allReportsContainer");
+  box.innerHTML = "Loading reports...";
 
-  currentClassId = classSelect.value;
-
-  currentClassName =
-    classSelect.options[classSelect.selectedIndex]?.text || "";
-
-  currentTermId = termSelect.value;
-
-  currentSessionId = sessionSelect.value;
-
-  const termName =
-    termSelect.options[termSelect.selectedIndex]?.text || "";
-
-  const sessionName =
-    sessionSelect.options[sessionSelect.selectedIndex]?.text || "";
-
-  if (!currentClassId || !currentTermId || !currentSessionId) {
-    alert("Select Class, Term and Session");
-    return;
-  }
-
-  document.getElementById("allReportsContainer").innerHTML =
-    "Loading reports...";
-
-  const is3rd = /3|third/i.test(termName);
-
+  const is3rd = /3|third/i.test(term.t);
   const same = (a, b) => String(a) === String(b);
-
-  const rt = r =>
-    r
-      ? (parseInt(r.total) ||
-        (parseInt(r.ca1) || 0) +
-        (parseInt(r.ca2) || 0) +
-        (parseInt(r.exam) || 0))
-      : 0;
-
-  const {data: students, error: studentError} =
-    await db.from("students")
-      .select("*")
-      .eq("class_id", currentClassId)
-      .order("student_name");
-
-  if (studentError) {
-    alert("Student error: " + studentError.message);
-    return;
-  }
-
-  const {data: subjects, error: subjectError} =
-    await db.from("class_subjects")
-      .select("*")
-      .eq("class_name", currentClassName);
-
-  if (subjectError) {
-    alert("Subject error: " + subjectError.message);
-    return;
-  }
-
-  studentsList = students || [];
-
-  if (!studentsList.length) {
-    document.getElementById("allReportsContainer").innerHTML =
-      "No students found in this class.";
-    return;
-  }
-
-  const studentIds = studentsList.map(s => s.id);
-
-  const {data: allResults, error: resultError} =
-    await db.from("results")
-      .select("*")
-      .in("student_id", studentIds)
-      .eq("class_id", currentClassId)
-      .eq("term_id", currentTermId)
-      .eq("session_id", currentSessionId);
-
-  if (resultError) {
-    alert("Results error: " + resultError.message);
-    return;
-  }
-
-  const {data: allComments, error: commentError} =
-    await db.from("student_comments")
-      .select("*")
-      .eq("class_name", currentClassName)
-      .eq("term_id", currentTermId)
-      .eq("session_id", currentSessionId);
-
-  if (commentError) {
-    alert("Comments error: " + commentError.message);
-    return;
-  }
-
-  /* PREVIOUS TERM RESULTS */
-  let prevResults = [];
-  let t1Id = "";
-  let t2Id = "";
-
-  if (is3rd) {
-    const opts = [...termSelect.options]
-      .filter(o => o.value)
-      .map(o => ({
-        id: o.value,
-        name: o.text
-      }));
-
-    const t1 =
-      opts.find(t => /1st|first/i.test(t.name)) || opts[0];
-
-    const t2 =
-      opts.find(t => /2nd|second/i.test(t.name)) || opts[1];
-
-    t1Id = t1 ? t1.id : "";
-    t2Id = t2 ? t2.id : "";
-
-    if (t1Id && t2Id) {
-      const {data: pr, error: prevError} =
-        await db.from("results")
-          .select("*")
-          .in("student_id", studentIds)
-          .eq("class_id", currentClassId)
-          .eq("session_id", currentSessionId)
-          .in("term_id", [t1Id, t2Id]);
-
-      if (prevError) {
-        alert("Previous results error: " + prevError.message);
-        return;
-      }
-
-      prevResults = pr || [];
-    }
-  }
-
-  /* GET SUBJECT RESULTS */
-  const getCell = (sid, subjId) => {
-    const r = allResults.find(x =>
-      same(x.student_id, sid) &&
-      same(x.subject_id, subjId)
-    );
-
-    const cur = r ? rt(r) : 0;
-
-    if (!is3rd) return {cur};
-
-    const r1 = prevResults.find(x =>
-      same(x.student_id, sid) &&
-      same(x.subject_id, subjId) &&
-      same(x.term_id, t1Id)
-    );
-
-    const r2 = prevResults.find(x =>
-      same(x.student_id, sid) &&
-      same(x.subject_id, subjId) &&
-      same(x.term_id, t2Id)
-    );
-
-    const s1 = r1 ? rt(r1) : "";
-    const s2 = r2 ? rt(r2) : "";
-
-    return {
-      cur,
-      s1,
-      s2,
-      cum: (Number(s1) || 0) +
-           (Number(s2) || 0) + cur
-    };
+  const rt = r => r ? (parseInt(r.total) || (parseInt(r.ca1)||0) + (parseInt(r.ca2)||0) + (parseInt(r.exam)||0)) : 0;
+  const q = async (p, label) => {
+    const {data, error} = await p;
+    if (error) { alert(label + " error: " + error.message); throw error; }
+    return data || [];
   };
 
-  /* CURRENT TERM TOTALS */
-  let studentsTotals = studentsList.map(s => {
-    const res = allResults.filter(r =>
-      same(r.student_id, s.id)
-    );
+  const students = studentsList = await q(db.from("students").select("*").eq("class_id", cls.v).order("student_name"), "Student");
+  const subjects = await q(db.from("class_subjects").select("*").eq("class_name", cls.t), "Subject");
+  if (!students.length) { box.innerHTML = "No students found in this class."; return; }
+  const ids = students.map(s => s.id);
+  const results = await q(db.from("results").select("*").in("student_id", ids).eq("class_id", cls.v).eq("term_id", term.v).eq("session_id", ses.v), "Results");
+  const comments = await q(db.from("student_comments").select("*").eq("class_name", cls.t).eq("term_id", term.v).eq("session_id", ses.v), "Comments");
 
-    const total = res.reduce(
-      (sum, r) => sum + rt(r),
-      0
-    );
-
-    return {
-      id: s.id,
-      total
-    };
-  });
-
-  const curMap = {};
-
-  studentsTotals.forEach(s => {
-    curMap[s.id] = s.total;
-  });
-
-  /* THIRD TERM OVERALL TOTAL */
+  /* previous terms (3rd term only) */
+  let prev = [], t1Id = "", t2Id = "";
   if (is3rd) {
-    studentsTotals = studentsList.map(s => ({
-      id: s.id,
-      total: (subjects || []).reduce(
-        (a, sub) =>
-          a + getCell(s.id, sub.subject_id).cum,
-        0
-      )
-    }));
+    const opts = [...$("termSelect").options].filter(o => o.value).map(o => ({id: o.value, name: o.text}));
+    t1Id = (opts.find(t => /1st|first/i.test(t.name)) || opts[0])?.id || "";
+    t2Id = (opts.find(t => /2nd|second/i.test(t.name)) || opts[1])?.id || "";
+    if (t1Id && t2Id)
+      prev = await q(db.from("results").select("*").in("student_id", ids).eq("class_id", cls.v).eq("session_id", ses.v).in("term_id", [t1Id, t2Id]), "Previous results");
   }
 
-  studentsTotals = calculatePositions(studentsTotals);
+  const find = (arr, sid, sub, tid) => arr.find(x => same(x.student_id, sid) && same(x.subject_id, sub) && (tid === undefined || same(x.term_id, tid)));
+  const getCell = (sid, sub) => {
+    const cur = rt(find(results, sid, sub));
+    if (!is3rd) return {cur};
+    const s1 = rt(find(prev, sid, sub, t1Id)), s2 = rt(find(prev, sid, sub, t2Id));
+    return {cur, s1, s2, cum: s1 + s2 + cur};
+  };
 
-  const classTotalSum = studentsTotals.reduce(
-    (sum, s) => sum + s.total,
-    0
-  );
+  /* totals and positions */
+  let totals = students.map(s => ({id: s.id, total: results.filter(r => same(r.student_id, s.id)).reduce((a, r) => a + rt(r), 0)}));
+  const curMap = {};
+  totals.forEach(s => curMap[s.id] = s.total);
+  if (is3rd) totals = students.map(s => ({id: s.id, total: subjects.reduce((a, sub) => a + getCell(s.id, sub.subject_id).cum, 0)}));
+  totals = calculatePositions(totals);
+  const classAverage = (totals.reduce((a, s) => a + s.total, 0) / students.length).toFixed(2);
 
-  const classAverage = studentsList.length
-    ? (classTotalSum / studentsList.length).toFixed(2)
-    : 0;
+  /* signatures */
+  const {data: sg} = await db.from("class_signatures").select("*").eq("class_name", cls.t).eq("term_id", term.v).eq("session_id", ses.v).maybeSingle();
+  const principalSig = sg?.principal_sig || "", masterSig = sg?.master_sig || "";
 
-  /* LOAD SIGNATURES */
-  let principalSig = "";
-  let masterSig = "";
+  /* table header */
+  const heads = ["S/N","SUBJECTS","1ST C.A(20)","2ND C.A(20)","EXAM(60)","TOTAL(100)", ...(is3rd ? ["1ST TERM","2ND TERM","3RD TERM","TOTAL"] : []), "GRADE","REMARK"];
+  const headHTML = `<tr>${heads.map((h, i) => `<th${i == 1 ? ' class="subject-col"' : ''}>${h}</th>`).join("")}</tr>`;
 
-  const {data: sigData} =
-    await db.from("class_signatures")
-      .select("*")
-      .eq("class_name", currentClassName)
-      .eq("term_id", currentTermId)
-      .eq("session_id", currentSessionId)
-      .maybeSingle();
+  const inp = (v, extra = "") => `<input type="text" value="${v}" class="underline-input" ${extra}>`;
+  const sigBox = (type, label, src) => `
+    <div class="sig-box">
+      <div class="sig-area"><img class="${type}-sig-img" src="${src}" alt=""></div>
+      <div class="sig-buttons">
+        <button type="button" onclick="document.getElementById('${type}-file').click()">Upload</button>
+        <button type="button" onclick="removeSignature('${type}')">Remove</button>
+      </div>
+      <div class="sig-label">${label}</div>
+    </div>`;
 
-  if (sigData) {
-    principalSig = sigData.principal_sig || "";
-    masterSig = sigData.master_sig || "";
-  }
-
-  /* GENERATE REPORTS */
   let allHTML = "";
+  for (const st of students) {
+    const sc = comments.find(c => same(c.student_id, st.id));
+    const pos = totals.find(s => same(s.id, st.id))?.position || "";
+    const ed = (f, v, ph = "") => inp(v, `data-field="${f}" data-student="${st.id}" placeholder="${ph}"`);
 
-  for (let student of studentsList) {
-    const studentComment = allComments?.find(c =>
-      same(c.student_id, student.id)
-    );
-
-    const studentPos =
-      studentsTotals.find(s =>
-        same(s.id, student.id)
-      )?.position || "";
-
-    const principalComment =
-      getPrincipalComment(curMap[student.id] || 0);
-
-    let bodyHTML = "";
-    let overallTotal = 0;
-
-    (subjects || []).forEach((sub, index) => {
-      const res = allResults.find(r =>
-        same(r.student_id, student.id) &&
-        same(r.subject_id, sub.subject_id)
-      );
-
-      const ca1 = res ? (res.ca1 || 0) : 0;
-      const ca2 = res ? (res.ca2 || 0) : 0;
-      const exam = res ? (res.exam || 0) : 0;
-
-      const c = getCell(student.id, sub.subject_id);
-      const total = c.cur;
-
-      const grade = getGrade(total);
-
-      if (is3rd) {
-        overallTotal += c.cum;
-
-        bodyHTML += `
-          <tr>
-            <td>${index + 1}</td>
-            <td class="subject-col">${sub.subject_name}</td>
-            <td>${ca1 || ""}</td>
-            <td>${ca2 || ""}</td>
-            <td>${exam || ""}</td>
-            <td><b>${total || ""}</b></td>
-            <td>${c.s1}</td>
-            <td>${c.s2}</td>
-            <td>${total || ""}</td>
-            <td><b>${c.cum || ""}</b></td>
-            <td><b>${grade}</b></td>
-            <td>${getRemark(grade)}</td>
-          </tr>`;
-      } else {
-        overallTotal += total;
-
-        bodyHTML += `
-          <tr>
-            <td>${index + 1}</td>
-            <td class="subject-col">${sub.subject_name}</td>
-            <td>${ca1 || ""}</td>
-            <td>${ca2 || ""}</td>
-            <td>${exam || ""}</td>
-            <td><b>${total || ""}</b></td>
-            <td><b>${grade}</b></td>
-            <td>${getRemark(grade)}</td>
-          </tr>`;
-      }
+    let rows = "", overall = 0;
+    subjects.forEach((sub, i) => {
+      const r = find(results, st.id, sub.subject_id);
+      const c = getCell(st.id, sub.subject_id);
+      const t = c.cur, g = getGrade(t);
+      overall += is3rd ? c.cum : t;
+      const cols = [r?.ca1 || 0, r?.ca2 || 0, r?.exam || 0, `<b>${t}</b>`,
+        ...(is3rd ? [c.s1, c.s2, t, `<b>${c.cum}</b>`] : []), `<b>${g}</b>`, getRemark(g)];
+      rows += `<tr><td>${i + 1}</td><td class="subject-col">${sub.subject_name}</td>${cols.map(x => `<td>${x}</td>`).join("")}</tr>`;
     });
-
-    if (is3rd) {
-      bodyHTML += `
-        <tr class="total-row">
-          <td colspan="2">OVERALL TOTAL (ALL TERMS)</td>
-          <td colspan="4"><b>${overallTotal}</b></td>
-          <td colspan="6">
-            CLASS AVERAGE <b>${classAverage}</b>
-          </td>
-        </tr>`;
-    } else {
-      bodyHTML += `
-        <tr class="total-row">
-          <td colspan="2">OVERALL TOTAL</td>
-          <td colspan="3"><b>${overallTotal}</b></td>
-          <td colspan="3">
-            CLASS AVERAGE <b>${classAverage}</b>
-          </td>
-        </tr>`;
-    }
-
-    const headHTML = is3rd
-      ? `
-        <tr>
-          <th>S/N</th>
-          <th class="subject-col">SUBJECTS</th>
-          <th>1ST C.A(20)</th>
-          <th>2ND C.A(20)</th>
-          <th>EXAM(60)</th>
-          <th>TOTAL(100)</th>
-          <th>1ST TERM</th>
-          <th>2ND TERM</th>
-          <th>3RD TERM</th>
-          <th>TOTAL</th>
-          <th>GRADE</th>
-          <th>REMARK</th>
-        </tr>`
-      : `
-        <tr>
-          <th>S/N</th>
-          <th class="subject-col">SUBJECTS</th>
-          <th>1ST C.A(20)</th>
-          <th>2ND C.A(20)</th>
-          <th>EXAM(60)</th>
-          <th>TOTAL(100)</th>
-          <th>GRADE</th>
-          <th>REMARK</th>
-        </tr>`;
+    rows += `<tr class="total-row"><td colspan="2">${is3rd ? "OVERALL TOTAL (ALL TERMS)" : "OVERALL TOTAL"}</td><td colspan="${is3rd ? 4 : 3}"><b>${overall}</b></td><td colspan="${is3rd ? 6 : 3}">CLASS AVERAGE <b>${classAverage}</b></td></tr>`;
 
     allHTML += `
-    <div class="report-sheet">
-      <div class="report-content">
-
-        <div class="header">
-
-          <div class="logo">
-            <img src="my-logo.png" alt="School Logo">
-          </div>
-
-          <h1>SAUTUL-HAQQ SCHOOLS</h1>
-
-          <div class="motto">KNOWLEDGE IS LIGHT</div>
-
-          <div class="address">
-            NO 14 THIRD AVENUE FEDERAL HOUSING ESTATE<br>
-            RUNJIN SAMBO, SOKOTO STATE
-          </div>
-
-          <div class="header-line"></div>
-
-          <div class="title">
-            END OF TERM EXAMINATION REPORT SHEET
-          </div>
-
-        </div>
-
-        <div class="info-row">
-          <label>STUDENT'S NAME:</label>
-          <input
-            type="text"
-            value="${student.student_name}"
-            class="underline-input"
-            readonly
-          >
-        </div>
-
-        <div class="class-row">
-
-          <div class="group">
-            <label>CLASS:</label>
-            <input
-              type="text"
-              value="${currentClassName}"
-              class="underline-input"
-              readonly
-            >
-          </div>
-
-          <div class="group">
-            <label>POSITION:</label>
-            <span class="position-value">
-              ${getPositionSuffix(studentPos)}
-            </span>
-          </div>
-
-          <div class="group">
-            <label>OUT OF:</label>
-            <input
-              type="text"
-              value="${studentsList.length}"
-              class="underline-input"
-              readonly
-            >
-          </div>
-
-        </div>
-
-        <div class="info-row">
-
-          <label>TERM:</label>
-<input
-            type="text"
-            value="${termName}"
-            class="underline-input"
-            readonly
-          >
-
-          <label style="margin-left:20px;">SESSION:</label>
-
-          <input
-            type="text"
-            value="${sessionName}"
-            class="underline-input"
-            readonly
-          >
-
-        </div>
-
-        <table class="${is3rd ? "third" : ""}">
-
-          <thead>${headHTML}</thead>
-
-          <tbody>${bodyHTML}</tbody>
-
-        </table>
-
-        <div class="comments">
-
-          <div class="comment-line">
-            <label>Form Master's Comment:</label>
-
-            <input
-              type="text"
-              value="${studentComment?.comment || ""}"
-              class="underline-input"
-              data-field="comment"
-              data-student="${student.id}"
-            >
-          </div>
-
-          <div class="comment-line">
-            <label>Form Master's Name:</label>
-
-            <input
-              type="text"
-              value="${studentComment?.form_master_name || ""}"
-              class="underline-input"
-              data-field="form_master_name"
-              data-student="${student.id}"
-            >
-          </div>
-
-          <div class="comment-line">
-            <label>PRINCIPAL'S COMMENT:</label>
-
-            <input
-              type="text"
-              value="${principalComment}"
-              class="underline-input"
-              readonly
-            >
-          </div>
-
-          <div class="dates-row">
-
-            <div class="group">
-              <label>Term Began:</label>
-
-              <input
-                type="text"
-                placeholder="12th Sept 2026"
-                value="${studentComment?.term_began || ""}"
-                class="underline-input"
-                data-field="term_began"
-                data-student="${student.id}"
-              >
-            </div>
-
-            <div class="group">
-              <label>Ended:</label>
-
-              <input
-                type="text"
-                placeholder="15th Dec 2026"
-                value="${studentComment?.term_ended || ""}"
-                class="underline-input"
-                data-field="term_ended"
-                data-student="${student.id}"
-              >
-            </div>
-
-            <div class="group">
-              <label>Next term:</label>
-
-              <input
-                type="text"
-                placeholder="10th Jan 2027"
-                value="${studentComment?.next_term || ""}"
-                class="underline-input"
-                data-field="next_term"
-                data-student="${student.id}"
-              >
-            </div>
-
-          </div>
-
-        </div>
-
-        <div class="signatures">
-
-          <div class="sig-box">
-
-            <div class="sig-area">
-              <img
-                class="principal-sig-img"
-                src="${principalSig}"
-                alt=""
-              >
-            </div>
-
-            <div class="sig-buttons">
-              <button
-                type="button"
-                onclick="document.getElementById('principal-file').click()"
-              >Upload</button>
-
-              <button
-                type="button"
-                onclick="removeSignature('principal')"
-              >Remove</button>
-            </div>
-
-            <div class="sig-label">
-              Principal's Signature
-            </div>
-
-          </div>
-
-          <div class="sig-box">
-
-            <div class="sig-area">
-              <img 
-    class="master-sig-img"
-                src="${masterSig}"
-                alt=""
-              >
-            </div>
-
-            <div class="sig-buttons">
-              <button
-                type="button"
-                onclick="document.getElementById('master-file').click()"
-              >Upload</button>
-
-              <button
-                type="button"
-                onclick="removeSignature('master')"
-              >Remove</button>
-            </div>
-
-            <div class="sig-label">
-              Form Master's Signature
-            </div>
-
-          </div>
-
-        </div>
-
+    <div class="report-sheet"><div class="report-content">
+      <div class="header">
+        <div class="logo"><img src="my-logo.png" alt="School Logo"></div>
+        <h1>SAUTUL-HAQQ SCHOOLS</h1>
+        <div class="motto">KNOWLEDGE IS LIGHT</div>
+        <div class="address">NO 14 THIRD AVENUE FEDERAL HOUSING ESTATE<br>RUNJIN SAMBO, SOKOTO STATE</div>
+        <div class="header-line"></div>
+        <div class="title">END OF TERM EXAMINATION REPORT SHEET</div>
       </div>
-    </div>`;
+      <div class="info-row"><label>STUDENT'S NAME:</label>${inp(st.student_name, "readonly")}</div>
+      <div class="class-row">
+        <div class="group"><label>CLASS:</label>${inp(cls.t, "readonly")}</div>
+        <div class="group"><label>POSITION:</label><span class="position-value">${getPositionSuffix(pos)}</span></div>
+        <div class="group"><label>OUT OF:</label>${inp(students.length, "readonly")}</div>
+      </div>
+      <div class="info-row"><label>TERM:</label>${inp(term.t, "readonly")}<label style="margin-left:20px;">SESSION:</label>${inp(ses.t, "readonly")}</div>
+      <table class="${is3rd ? "third" : ""}"><thead>${headHTML}</thead><tbody>${rows}</tbody></table>
+      <div class="comments">
+        <div class="comment-line"><label>Form Master's Comment:</label>${ed("comment", sc?.comment || "")}</div>
+        <div class="comment-line"><label>Form Master's Name:</label>${ed("form_master_name", sc?.form_master_name || "")}</div>
+        <div class="comment-line"><label>PRINCIPAL'S COMMENT:</label>${inp(getPrincipalComment(curMap[st.id] || 0), "readonly")}</div>
+        <div class="dates-row">
+          <div class="group"><label>Term Began:</label>${ed("term_began", sc?.term_began || "", "12th Sept 2026")}</div>
+          <div class="group"><label>Ended:</label>${ed("term_ended", sc?.term_ended || "", "15th Dec 2026")}</div>
+          <div class="group"><label>Next term:</label>${ed("next_term", sc?.next_term || "", "10th Jan 2027")}</div>
+        </div>
+      </div>
+      <div class="signatures">${sigBox("principal", "Principal's Signature", principalSig)}${sigBox("master", "Form Master's Signature", masterSig)}</div>
+    </div></div>`;
   }
-
-  allHTML += `
-    <input
-      type="file"
-      id="principal-file"
-      accept="image/*"
-      style="display:none;"
-      onchange="uploadSignature(this,'principal')"
-    >
-
-    <input
-      type="file"
-      id="master-file"
-      accept="image/*"
-      style="display:none;"
-      onchange="uploadSignature(this,'master')"
-    >
-  `;
-
-  document.getElementById("allReportsContainer").innerHTML = allHTML;
+  allHTML += ["principal", "master"].map(t =>
+    `<input type="file" id="${t}-file" accept="image/*" style="display:none;" onchange="uploadSignature(this,'${t}')">`).join("");
+  box.innerHTML = allHTML;
 }
 
 /* SAVE ALL STUDENT COMMENTS */
 async function saveAll() {
-
-  if (studentsList.length == 0) {
-    alert("Load reports first");
-    return;
-  }
-
-  const term_began =
-    document.querySelector('[data-field="term_began"]')?.value || "";
-
-  const term_ended =
-    document.querySelector('[data-field="term_ended"]')?.value || "";
-
-  const next_term =
-    document.querySelector('[data-field="next_term"]')?.value || "";
-
-  let dataToUpsert = studentsList.map(student => {
-
-    const commentInput =
-      document.querySelector(
-        `[data-student="${student.id}"][data-field="comment"]`
-      );
-
-    const nameInput =
-      document.querySelector(
-        `[data-student="${student.id}"][data-field="form_master_name"]`
-      );
-
-    return {
-      student_id: student.id,
-      class_name: currentClassName,
-      term_id: currentTermId,
-      session_id: currentSessionId,
-
-      comment: commentInput?.value || "",
-
-      form_master_name: nameInput?.value || "",
-
-      term_began: term_began,
-      term_ended: term_ended,
-      next_term: next_term
-    };
-  });
-
-  const {error} = await db.from("student_comments")
-    .upsert(dataToUpsert, {
-      onConflict: "student_id,term_id,session_id"
-    });
-
-  if (error) {
-    alert("Error: " + error.message);
-  } else {
-    alert("Saved for all " + studentsList.length + " students");
-  }
+  if (!studentsList.length) return alert("Load reports first");
+  const first = f => document.querySelector(`[data-field="${f}"]`)?.value || "";
+  const val = (id, f) => document.querySelector(`[data-student="${id}"][data-field="${f}"]`)?.value || "";
+  const rows = studentsList.map(s => ({
+    student_id: s.id, class_name: currentClassName, term_id: currentTermId, session_id: currentSessionId,
+    comment: val(s.id, "comment"), form_master_name: val(s.id, "form_master_name"),
+    term_began: first("term_began"), term_ended: first("term_ended"), next_term: first("next_term")
+  }));
+  const {error} = await db.from("student_comments").upsert(rows, {onConflict: "student_id,term_id,session_id"});
+  alert(error ? "Error: " + error.message : "Saved for all " + studentsList.length + " students");
 }
 
+/* AUTO-FIT: shrinks a sheet slightly if its content is taller than the A4 page */
+(function () {
+  const box = $("allReportsContainer");
+  function fit() {
+    box.querySelectorAll(".report-sheet").forEach(s => {
+      const c = s.querySelector(".report-content");
+      let z = 1;
+      s.style.zoom = 1; s.style.width = s.style.height = "";
+      const cs = getComputedStyle(s);
+      const inner = () => s.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      while (c.offsetHeight > inner() && z > 0.7) {
+        z -= 0.02;
+        s.style.zoom = z; s.style.width = (200 / z) + "mm"; s.style.height = (286 / z) + "mm";
+      }
+    });
+  }
+  let t;
+  const later = () => { clearTimeout(t); t = setTimeout(fit, 150); };
+  new MutationObserver(later).observe(box, {childList: true});
+  box.addEventListener("load", later, true);
+  window.addEventListener("beforeprint", fit);
+})();
 </script>
 
 </body>
 </html>
-       
