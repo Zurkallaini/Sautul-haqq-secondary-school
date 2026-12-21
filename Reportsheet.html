@@ -6,47 +6,61 @@
 <title>Sautul-Haqq School - Teacher Report Sheet</title>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Times+New-Roman&display=swap');
-    * {box-sizing: border-box;margin: 0;padding: 0;}
-  body {font-family: 'Times New Roman', Times, serif;background: #f0f0f0;padding: 10px;}
-.top-bar {background:#1a5f2a;color:#fff;padding:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;border-radius:8px;position:sticky;top:0;z-index:10}
-.top-bar select,.top-bar button {padding:10px;border:none;border-radius:6px;font-size:14px;font-family:inherit}
-.top-bar button {background:#fff;color:#1a5f2a;font-weight:bold;cursor:pointer}
-.top-bar button.save {background:#ff9800;color:#fff}
-.top-bar button:disabled {background:#999;cursor:not-allowed}
-.report-sheet {width: 210mm;min-width: 210mm;min-height: 297mm;background: white;padding: 25px 30px;box-shadow: 0 0 15px rgba(0,0,0,0.15);margin: 20px auto;page-break-after: always;}
-.header {text-align: center;margin-bottom: 12px;}
-.logo {width: 90px;height: 90px;border-radius: 50%;margin:0 auto 6px;overflow:hidden}
-.logo img {width: 100%;height: 100%;object-fit: contain;}
-  h1 {font-size: 22px;font-weight: bold;margin: 10px 0 4px;text-transform: uppercase;}
-.address {font-size: 12px;line-height: 1.35;margin-bottom: 8px;}
-.title {font-size: 16px;font-weight: bold;text-transform: uppercase;margin: 12px 0 18px;text-decoration: underline;}
-.info-row {display: flex;align-items: center;margin-bottom: 12px;font-size: 14px;}
-.info-row label {font-weight: bold;white-space: nowrap;}
-.underline-input {border: none;border-bottom: 1.5px solid #333;background: transparent;outline: none;font-family: inherit;font-size: 14px;padding: 2px 10px;flex:1;text-align:left}
-.class-row {display: flex;justify-content: space-between;align-items: center;margin-bottom: 12px;font-size: 14px;width: 100%;}
-.class-row.group {display: flex;align-items: center;gap: 6px;flex:1}
-.position-value {border-bottom:1.5px solid #333;padding:2px 10px;min-width:40px;display:inline-block}
-  table {width: 100%;border-collapse: collapse;margin: 15px 0 8px;font-size: 12px;}
-  th, td {border: 1.5px solid #222;padding: 4px 2px;text-align: center;}
-  th {background: #f5f5f5;font-weight: bold;font-size: 10px;}
-.subject-col {text-align: left;width: 100px;padding-left:4px}
-.total-row td {font-weight: bold;background: #fafafa;}
-.comments {margin-top: 18px;font-size: 14px;width:100%}
-.comment-line {display: flex;align-items: center;margin-bottom: 14px;width:100%}
-.comment-line label {font-weight: bold;white-space: nowrap;margin-right: 6px;width:170px}
-.comment-line input {flex: 1}
-.dates-row {display: flex;justify-content: space-between;align-items: center;margin-top: 14px;width: 100%;}
-.dates-row.group {display: flex;align-items: center;gap: 6px;flex:1}
-.dates-row input {width: 100px;}
-.signatures {display: flex;justify-content: space-between;margin-top: 35px;padding: 0 10px;}
-.sig-box {text-align: center;width: 180px;}
-.sig-area {width: 180px;height: 70px;border: 2px solid #333;display: flex;align-items: center;justify-content: center;background: #fafafa;overflow:hidden;position:relative}
-.sig-area img {width:100%;height:100%;object-fit:fill}
-.sig-buttons {margin-top:6px;display:flex;gap:5px;justify-content:center}
-.sig-buttons button {font-size:10px;padding:2px 6px}
-sup {vertical-align: super;font-size: 9px;}
-  @media print {.top-bar{display:none} body{background:white}.sig-buttons{display:none}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Times New Roman',Times,serif;background:#f0f0f0;padding:10px;color:#000}
+.top-bar{background:#1a5f2a;color:#fff;padding:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;border-radius:8px;position:sticky;top:0;z-index:10}
+.top-bar select,.top-bar button{padding:10px;border:none;border-radius:6px;font-size:14px;font-family:inherit}
+.top-bar button{background:#fff;color:#1a5f2a;font-weight:bold;cursor:pointer}
+.top-bar button.save{background:#ff9800;color:#fff}
+.top-bar button:disabled{background:#999;cursor:not-allowed}
+
+/* ===== REPORT SHEET: EXACT A4 (200 x 286mm inside 5mm page margin) ===== */
+.report-sheet{width:200mm;height:286mm;background:#fff;padding:6mm 8mm 5mm;border:1.4mm double #1a5f2a;box-shadow:0 0 15px rgba(0,0,0,.15);margin:15px auto;overflow:hidden;display:flex;flex-direction:column}
+.report-sheet>*{flex-shrink:0}
+.header{text-align:center;border-bottom:.8mm solid #1a5f2a;padding-bottom:3mm;margin-bottom:3mm}
+.logo{width:22mm;height:22mm;border-radius:50%;margin:0 auto 2px;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain}
+h1{font-size:24px;font-weight:900;margin:4px 0 2px;text-transform:uppercase;letter-spacing:.5px;color:#1a5f2a}
+.address{font-size:11.5px;line-height:1.3;margin-bottom:4px;font-weight:700}
+.title{display:inline-block;background:#1a5f2a;color:#fff;font-size:13.5px;font-weight:900;text-transform:uppercase;padding:4px 18px;border-radius:20px;margin:6px 0 2px}
+.info-row{display:flex;align-items:center;margin-bottom:6px;font-size:14px;font-weight:700}
+.info-row label{font-weight:900;white-space:nowrap}
+.underline-input{border:none;border-bottom:1.5px solid #1a5f2a;background:transparent;outline:none;font-family:inherit;font-size:14px;font-weight:800;color:#000;padding:1px 8px;flex:1;text-align:left}
+.class-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;width:100%;font-weight:700}
+.group{display:flex;align-items:center;gap:6px;flex:1}
+.position-value{border-bottom:1.5px solid #1a5f2a;padding:1px 10px;min-width:40px;display:inline-block;font-weight:900}
+.report-sheet table{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:13px}
+.report-sheet th,.report-sheet td{border:1.2px solid #1a5f2a;padding:3px 2px;text-align:center;font-weight:700;color:#000}
+.report-sheet th{background:#1a5f2a;color:#fff;font-weight:900;font-size:10.5px;text-transform:uppercase}
+.report-sheet tbody tr:nth-child(even){background:#eef6ef}
+.subject-col{text-align:left!important;width:110px;padding-left:5px!important;font-weight:800}
+td b{font-weight:900}
+.report-sheet .total-row td{font-weight:900;background:#d5e8d7!important;font-size:13.5px}
+.comments{margin-top:8px;font-size:14px;width:100%}
+.comment-line{display:flex;align-items:center;margin-bottom:8px;width:100%}
+.comment-line label{font-weight:900;white-space:nowrap;margin-right:6px;width:170px;font-size:13.5px}
+.comment-line input{flex:1;font-weight:800}
+.dates-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;width:100%}
+.dates-row input{width:100px}
+.signatures{display:flex;justify-content:space-between;margin-top:14px;padding:0 10px}
+.sig-box{text-align:center;width:120px}
+.sig-area{width:120px;height:60px;border:1.5px solid #1a5f2a;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;position:relative}
+.sig-area img{width:100%;height:100%;object-fit:contain}
+.sig-buttons{margin-top:6px;display:flex;gap:5px;justify-content:center}
+.sig-buttons button{font-size:10px;padding:2px 6px}
+.sig-label{font-weight:900;font-size:13px;margin-top:3px}
+sup{vertical-align:super;font-size:9px}
+
+/* ===== PRINT ===== */
+@page{size:A4 portrait;margin:5mm}
+@media print{
+  html,body{margin:0;padding:0;background:#fff;width:auto}
+  .top-bar,.sig-buttons{display:none}
+  .report-sheet{margin:0 auto;box-shadow:none;width:200mm;height:286mm;overflow:hidden;page-break-after:always;break-after:page}
+  .report-sheet:last-child{page-break-after:auto;break-after:auto}
+  table,tr,td,th{page-break-inside:avoid!important;break-inside:avoid!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -86,27 +100,20 @@ async function loadDropdowns(){
     loadBtn.disabled = true;
     return;
   }
-
   if(tCode &&!teacherData.id){
     const {data:teacher} = await db.from("teachers").select("id").eq("teacher_code", tCode).single();
     if(teacher) loggedInTeacherId = teacher.id;
   }
-
   const {data:registers} = await db.from("class_registers").select("class_id, class_name").eq("teacher_id", loggedInTeacherId);
-
   if(!registers || registers.length === 0){
     classSelect.innerHTML = `<option value="">No Class Register Assigned</option>`;
     document.getElementById("allReportsContainer").innerHTML = `<h3 style="text-align:center;color:red;margin-top:20px">No Class Register Assigned to you. Contact Admin</h3>`;
     loadBtn.disabled = true;
     return;
   }
-
   classSelect.innerHTML = `<option value="">Select Class</option>`;
-  registers.forEach(c=>{
-    classSelect.innerHTML+=`<option value="${c.class_id}">${c.class_name}</option>`;
-  });
+  registers.forEach(c=>{ classSelect.innerHTML+=`<option value="${c.class_id}">${c.class_name}</option>`; });
   loadBtn.disabled = false;
-
   const {data:terms} = await db.from("terms").select("*").order("id");
   terms.forEach(t=>{termSelect.innerHTML+=`<option value="${t.id}">${t.term_name}</option>`});
   const {data:sessions} = await db.from("sessions").select("*").order("id");
@@ -118,8 +125,36 @@ function getRemark(grade){const remarks={A:"Excellent",B:"Very Good",C:"Good",D:
 function getPrincipalComment(total){total = parseInt(total) || 0; if(total >= 900) return "Excellent performance keep it up"; if(total >= 700) return "A very good Performance keep it up"; if(total >= 600) return "Good performance put in more effort"; if(total >= 500) return "Fair performance, you need to work harder"; if(total >= 400) return "Poor performance, you need to work harder and catch up"; return "Very poor performance, you need to work harder and catch up";}
 function getPositionSuffix(pos){if(!pos) return "";const j = pos % 10, k = pos % 100;if (j == 1 && k!= 11) return `${pos}<sup>st</sup>`;if (j == 2 && k!= 12) return `${pos}<sup>nd</sup>`;if (j == 3 && k!= 13) return `${pos}<sup>rd</sup>`;return `${pos}<sup>th</sup>`;}
 function calculatePositions(studentsTotals){studentsTotals.sort((a,b)=>b.total-a.total);let position = 1;for(let i=0; i<studentsTotals.length; i++){if(i>0 && studentsTotals[i].total < studentsTotals[i-1].total){position = i+1;}studentsTotals[i].position = position;}return studentsTotals;}
-function uploadSignature(input, type) {const file = input.files[0];if (file) {const reader = new FileReader();reader.onload = function(e) {document.querySelectorAll(`.${type}-sig-img`).forEach(img=>{img.src = e.target.result;});localStorage.setItem(`${currentClassId}_${currentTermId}_${currentSessionId}_${type}`, e.target.result);};reader.readAsDataURL(file);}}
-function removeSignature(type){document.querySelectorAll(`.${type}-sig-img`).forEach(img=>{img.src = "";});localStorage.removeItem(`${currentClassId}_${currentTermId}_${currentSessionId}_${type}`);}
+
+// --- SIGNATURE: SAVES TO SUPABASE, NOT localStorage ---
+async function uploadSignature(input, type){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { document.querySelectorAll(`.${type}-sig-img`).forEach(img=>{img.src = e.target.result;}); };
+  reader.readAsDataURL(file);
+  const fileName = `${type}_${currentClassName}_${currentTermId}_${currentSessionId}.png`.replace(/\s+/g,'_');
+  const { error: upErr } = await db.storage.from('signatures').upload(fileName, file, { upsert: true });
+  if(upErr){ alert("Upload error: "+upErr.message); return; }
+  const { data: urlData } = db.storage.from('signatures').getPublicUrl(fileName);
+  const sigUrl = urlData.publicUrl;
+  const { data: existing } = await db.from("class_signatures").select("*").eq("class_name", currentClassName).eq("term_id", currentTermId).eq("session_id", currentSessionId).maybeSingle();
+  await db.from("class_signatures").upsert({
+    class_name: currentClassName, term_id: currentTermId, session_id: currentSessionId,
+    principal_sig: type === 'principal' ? sigUrl : (existing?.principal_sig || ""),
+    master_sig: type === 'master' ? sigUrl : (existing?.master_sig || "")
+  }, { onConflict: 'class_name,term_id,session_id' });
+  alert("Signature Saved Successfully");
+}
+async function removeSignature(type){
+  document.querySelectorAll(`.${type}-sig-img`).forEach(img=>{img.src = ""});
+  const { data: existing } = await db.from("class_signatures").select("*").eq("class_name", currentClassName).eq("term_id", currentTermId).eq("session_id", currentSessionId).maybeSingle();
+  await db.from("class_signatures").upsert({
+    class_name: currentClassName, term_id: currentTermId, session_id: currentSessionId,
+    principal_sig: type === 'principal' ? "" : (existing?.principal_sig || ""),
+    master_sig: type === 'master' ? "" : (existing?.master_sig || "")
+  }, { onConflict: 'class_name,term_id,session_id' });
+}
 
 async function loadAllReports(){
   currentClassId=document.getElementById("classSelect").value;
@@ -128,25 +163,23 @@ async function loadAllReports(){
   currentSessionId=document.getElementById("sessionSelect").value;
   const termName = document.getElementById("termSelect").options[document.getElementById("termSelect").selectedIndex].text;
   const sessionName = document.getElementById("sessionSelect").options[document.getElementById("sessionSelect").selectedIndex].text;
-
   if(!currentClassId||!currentTermId||!currentSessionId){alert("Select Class, Term and Session");return;}
   document.getElementById("allReportsContainer").innerHTML = "Loading...";
-
   const {data:students} = await db.from("students").select("*").eq("class_id", currentClassId).order("student_name");
   const {data:subjects} = await db.from("class_subjects").select("*").eq("class_name", currentClassName);
   studentsList = students;
   const studentIds = students.map(s=>s.id);
-
   const {data:allResults} = await db.from("results").select("*").in("student_id", studentIds).eq("class_id", currentClassId).eq("term_id", currentTermId).eq("session_id", currentSessionId);
   const {data:allComments} = await db.from("student_comments").select("*").eq("class_name",currentClassName).eq("term_id",currentTermId).eq("session_id",currentSessionId);
-
   let studentsTotals = students.map(s=>{const res = allResults.filter(r=> r.student_id == s.id );const total = res.reduce((sum,r)=>sum + (parseInt(r.total)|| (parseInt(r.ca1)||0)+(parseInt(r.ca2)||0)+(parseInt(r.exam)||0) ),0);return {id:s.id, total:total};});
   studentsTotals = calculatePositions(studentsTotals);
   const classTotalSum = studentsTotals.reduce((sum,s)=>sum+s.total,0);
   const classAverage = students.length? (classTotalSum / students.length).toFixed(2) : 0;
 
-  const principalSig = localStorage.getItem(`${currentClassId}_${currentTermId}_${currentSessionId}_principal`);
-  const masterSig = localStorage.getItem(`${currentClassId}_${currentTermId}_${currentSessionId}_master`);
+  // Load signatures from Supabase - works on all phones
+  let principalSig = "", masterSig = "";
+  const { data: sigData } = await db.from("class_signatures").select("*").eq("class_name", currentClassName).eq("term_id", currentTermId).eq("session_id", currentSessionId).maybeSingle();
+  if(sigData){ principalSig = sigData.principal_sig || ""; masterSig = sigData.master_sig || ""; }
 
   let allHTML = "";
   for(let student of students){
@@ -155,17 +188,14 @@ async function loadAllReports(){
     const studentPos = studentsTotals.find(s=>s.id==student.id)?.position || "";
     const studentTotal = studentsTotals.find(s=>s.id==student.id)?.total || 0;
     let bodyHTML=""; let overallTotal=0;
-
     subjects.forEach((sub,index)=>{
       const res = studentResults.find(r=> r.subject_id == sub.subject_id );
       const ca1=res? (res.ca1||0) : 0; const ca2=res? (res.ca2||0) : 0; const exam=res? (res.exam||0) : 0;
       const total=res? (res.total||ca1+ca2+exam) : 0;
       overallTotal+=parseInt(total); const grade = getGrade(total);
-      bodyHTML+=`<tr><td>${index+1}</td><td class="subject-col">${sub.subject_name}</td><td>${ca1||''}</td><td>${ca2||''}</td><td>${exam||''}</td><td><b>${total||''}</b></td><td><b>${grade}</b></td><td>${getRemark(grade)}</td></tr>`;
+      bodyHTML+=`<tr><td>${index+1}</td><td class="subject-col">${sub.subject_name}</td><td>${ca1}</td><td>${ca2}</td><td>${exam}</td><td><b>${total}</b></td><td><b>${grade}</b></td><td>${getRemark(grade)}</td></tr>`;
     });
-
     bodyHTML+=`<tr class="total-row"><td colspan="2">OVERALL TOTAL</td><td colspan="3"><b>${overallTotal}</b></td><td colspan="3">CLASS AVERAGE <b>${classAverage}</b></td></tr>`;
-
     allHTML += `<div class="report-sheet"><div class="header"><div class="logo"><img src="my-logo.png"></div><h1>SAUTUL-HAQQ-SCHOOLS</h1><div class="address">NO 14 THIRD AVENUE FEDERAL HOUSING ESTATE<br>SAMBO, SOKOTO STATE</div><div class="title">END OF TERM EXAMINATION REPORTSHEET</div></div>
       <div class="info-row"><label>STUDENT'S NAME:</label><input type="text" value="${student.student_name}" class="underline-input" readonly></div>
       <div class="class-row"><div class="group"><label>CLASS :</label><input type="text" value="${currentClassName}" class="underline-input" readonly></div><div class="group"><label>POSITION:</label><span class="position-value">${getPositionSuffix(studentPos)}</span></div><div class="group"><label>OUT OF:</label><input type="text" value="${students.length}" class="underline-input" readonly></div></div>
@@ -187,7 +217,6 @@ async function loadAllReports(){
   document.getElementById("allReportsContainer").innerHTML = allHTML;
 }
 
-// SAVE ALL FOR ALL STUDENTS
 async function saveAll(){
   if(studentsList.length==0){alert("Load reports first");return;}
   const term_began = document.querySelector(`[data-field="term_began"]`)?.value || "";
@@ -201,6 +230,41 @@ async function saveAll(){
   const {error} = await db.from("student_comments").upsert(dataToUpsert, {onConflict: 'student_id,term_id,session_id'});
   if(error){alert("Error: "+error.message)}else{alert("Saved for all "+studentsList.length+" students")}
 }
+// ===== AUTO-FIT TO A4: stretches table rows to fill the page, shrinks if too long =====
+(function(){
+  const box=document.getElementById("allReportsContainer");
+  function fit(){
+    box.querySelectorAll(".report-sheet").forEach(s=>{
+      s.style.zoom=1;s.style.width="";s.style.height="";
+      s.querySelectorAll(".spacer").forEach(x=>x.remove());
+      const rows=[...s.querySelectorAll("table tbody tr")];
+      rows.forEach(r=>r.style.height="");
+      const cs=getComputedStyle(s);
+      const inner=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+      let used=0;
+      [...s.children].forEach(c=>{
+        const m=getComputedStyle(c);
+        used+=c.offsetHeight+parseFloat(m.marginTop)+parseFloat(m.marginBottom);
+      });
+      const free=inner-used-4;
+      if(free>0&&rows.length){
+        rows.forEach(r=>{r.style.height=Math.min(42,r.offsetHeight+free/rows.length)+"px";});
+      }
+      const sp=document.createElement("div");
+      sp.className="spacer";sp.style.flex="1 1 0";
+      s.insertBefore(sp,s.querySelector(".signatures"));
+      let z=1;
+      while(s.scrollHeight>s.clientHeight+1&&z>0.75){
+        z-=0.02;
+        s.style.zoom=z;s.style.width=(200/z)+"mm";s.style.height=(286/z)+"mm";
+      }
+    });
+  }
+  let t;const later=()=>{clearTimeout(t);t=setTimeout(fit,150)};
+  new MutationObserver(later).observe(box,{childList:true});
+  box.addEventListener("load",later,true);
+  window.addEventListener("beforeprint",fit);
+})();
 </script>
 </body>
 </html>
