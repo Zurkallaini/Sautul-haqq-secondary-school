@@ -17,20 +17,31 @@ body{background:#f4f6f9;padding:20px;}
 .card{background:#fff;border:1px solid #ddd;border-left:6px solid #059669;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.1);}
 .card h3{color:#6b7280;font-size:15px;margin-bottom:10px;}
 .count{font-size:28px;font-weight:bold;color:#059669;}
-.top-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.top-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center;}
 select,button{padding:12px;border-radius:6px;border:1px solid #ccc;font-size:14px;}
 button{background:#059669;color:#fff;border:none;cursor:pointer;font-weight:600;}
 button:hover{background:#047857;}
 .table-wrapper{overflow-x:auto;border:1px solid #ddd;border-radius:10px;}
 table{width:100%;border-collapse:collapse;min-width:800px;}
 th{background:#059669;color:#fff;padding:12px;text-align:center;}
-td{padding:10px;border:1px solid #ddd;text-align:center;}
+td{padding:10px;border:1px solid #ddd;text-align:center;font-weight:600;}
 td:nth-child(2){text-align:left;}
 .pass{color:green;font-weight:bold;}
 .fail{color:red;font-weight:bold;}
 .loading{color:#666;font-style:italic;text-align:center;}
 .info{padding:12px;background:#d1fae5;color:#065f46;border-radius:6px;margin-bottom:15px;font-size:14px;font-weight:600;}
 .error-box{padding:30px;background:#fee2e2;color:#991b1b;border-radius:10px;text-align:center;font-weight:bold;font-size:20px;border:2px dashed #991b1b;}
+@page{size:A4 landscape;margin:10mm;}
+@media print{
+  body{background:#fff;padding:0;}
+  .container{box-shadow:none;border-radius:0;max-width:none;}
+  .top-bar,.stats-cards{display:none !important;}
+  .school-header{padding:15px;}
+  .school-header h1{font-size:28px;}
+  table{font-size:12px;}
+  th,td{padding:6px;}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
 </style>
 </head>
 <body>
@@ -48,13 +59,14 @@ td:nth-child(2){text-align:left;}
 </div>
 <div class="top-bar">
 <select id="classSelect"><option value="">Loading Your Classes...</option></select>
+<select id="sessionSelect"><option value="">Loading Sessions...</option></select>
 <button onclick="loadYearResults()">Generate BroadSheet</button>
 <button onclick="window.print()">Print</button>
 </div>
 <div class="table-wrapper">
 <table>
 <thead><tr><th>S/N</th><th>STUDENT NAME</th><th>1ST TERM</th><th>2ND TERM</th><th>3RD TERM</th><th>YEAR TOTAL</th><th>YEAR AVG</th><th>REMARK</th></tr></thead>
-<tbody id="resultBody"><tr><td colspan="8" class="loading">Select Class And Click Generate</td></tr></tbody>
+<tbody id="resultBody"><tr><td colspan="8" class="loading">Select Class And Session And Click Generate</td></tr></tbody>
 </table>
 </div>
 </div>
@@ -69,11 +81,11 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let TEACHER_ID = null;
+let termMap = {};
 
 window.onload = init;
 
 async function init(){
-    // READ FROM DASHBOARD - MATCHES YOUR DASHBOARD KEYS
     const teacherCode = localStorage.getItem("teacherCode");
     const teacherName = localStorage.getItem("teacherName") || "Teacher";
     TEACHER_ID = localStorage.getItem("teacherId");
@@ -88,6 +100,31 @@ async function init(){
 
     document.getElementById("pageTitle").innerText = `YEAR OVERALL MARKS - ${teacherName}`;
     loadTeacherClasses();
+    loadSessions(); // Sessions fetch automatically, same as Class
+}
+
+async function loadSessions(){
+  const sessionSelect = document.getElementById("sessionSelect");
+  try{
+    const { data: sessions } = await supabaseClient.from("sessions").select("id, session_name").order("id");
+    sessionSelect.innerHTML = '<option value="">Select Session</option>';
+    (sessions || []).forEach(s=>{
+        sessionSelect.innerHTML += `<option value="${s.id}">${s.session_name}</option>`;
+    });
+
+    // Terms - map real term_id to first/second/third
+    const { data: terms } = await supabaseClient.from("terms").select("*").order("id");
+    termMap = {};
+    (terms || []).forEach(t=>{
+        const name = (t.term_name || "").toLowerCase();
+        if(name.includes("1") || name.includes("first")) termMap[t.id] = "first";
+        else if(name.includes("2") || name.includes("second")) termMap[t.id] = "second";
+        else if(name.includes("3") || name.includes("third")) termMap[t.id] = "third";
+    });
+  }catch(err){
+    sessionSelect.innerHTML = '<option value="">Error Loading Sessions</option>';
+    console.error(err);
+  }
 }
 
 async function loadTeacherClasses(){
@@ -103,7 +140,6 @@ const { data: classRegs, error } = await supabaseClient
 if(error) throw error;
 
 if(!classRegs || classRegs.length === 0){
-    // NO CLASS ASSIGNED
     mainContent.style.display = "none";
     noClassBox.style.display = "block";
     document.getElementById("infoBox").style.display = "none";
@@ -122,14 +158,18 @@ console.error(err);
 
 async function loadYearResults(){
 const classId = document.getElementById("classSelect").value;
+const sessionId = document.getElementById("sessionSelect").value;
+const sessionName = document.getElementById("sessionSelect").options[document.getElementById("sessionSelect").selectedIndex]?.text || "";
 if(!classId){ alert("Please Select Class First"); return; }
+if(!sessionId){ alert("Please Select Session First"); return; }
 
 const body = document.getElementById("resultBody");
 body.innerHTML = '<tr><td colspan="8" class="loading">Loading Results...</td></tr>';
 
 try{
 const { data: students } = await supabaseClient.from("students").select("*").eq("class_id", classId).order("student_name");
-const { data: allResults } = await supabaseClient.from("results").select("*").eq("class_id", classId);
+const { data: allResultsRaw } = await supabaseClient.from("results").select("*").eq("class_id", classId);
+const allResults = (allResultsRaw || []).filter(r => String(r.session_id) === String(sessionId));
 
 if(!students || students.length === 0){
 body.innerHTML = '<tr><td colspan="8">No Students In This Class</td></tr>';
@@ -143,25 +183,28 @@ studentsMap[s.id] = {name: s.student_name, first: 0, second: 0, third: 0};
 
 const termTotals = {};
 (allResults || []).forEach(row=>{
-const key = row.student_id + '-' + row.term_id;
+const key = row.student_id + '|' + row.term_id;
 const total = (Number(row.ca1)||0) + (Number(row.ca2)||0) + (Number(row.exam)||0);
 termTotals[key] = (termTotals[key] || 0) + total;
 });
 
 Object.keys(termTotals).forEach(key=>{
-const [studentId, termId] = key.split('-');
+const parts = key.split('|');
+const studentId = parts[0];
+const termId = parts[1];
 const total = termTotals[key];
 if(studentsMap[studentId]){
-if(termId == '1') studentsMap[studentId].first = total;
-if(termId == '2') studentsMap[studentId].second = total;
-if(termId == '3') studentsMap[studentId].third = total;
+  const termType = termMap[termId];
+  if(termType === 'first') studentsMap[studentId].first = total;
+  if(termType === 'second') studentsMap[studentId].second = total;
+  if(termType === 'third') studentsMap[studentId].third = total;
 }
 });
 
 const finalStudents = Object.values(studentsMap).filter(s => s.first > 0 || s.second > 0 || s.third > 0);
 
 if(finalStudents.length === 0){
-body.innerHTML = '<tr><td colspan="8">No Results Found. Add marks in results table first</td></tr>';
+body.innerHTML = '<tr><td colspan="8">No Results Found for ' + sessionName + '. Add marks in results table first</td></tr>';
 document.getElementById("totalStudents").textContent = 0;
 document.getElementById("yearAverage").textContent = "0.00";
 document.getElementById("totalPass").textContent = 0;
@@ -198,6 +241,7 @@ document.getElementById("totalStudents").textContent = finalStudents.length;
 document.getElementById("yearAverage").textContent = (classAverage/3).toFixed(2);
 document.getElementById("totalPass").textContent = passCount;
 document.getElementById("totalFail").textContent = finalStudents.length - passCount;
+document.getElementById("infoBox").textContent = "Showing BroadSheet for Session: " + sessionName;
 
 } catch (err) {
 console.error(err);
